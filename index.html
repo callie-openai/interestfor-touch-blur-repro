@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pending interest on touch blur</title>
+<script src="./node_modules/interestfor/src/interestfor.min.js"></script>
+<button id="first" interestfor="hint" style="--interest-delay-start: 100ms; interest-delay-start: 100ms">First</button>
+<input id="second" aria-label="Second">
+<div id="hint" popover="hint">Hint for First</div>
+<p id="result">Running…</p>
+<a href="?touch">Move focus during touch</a> ·
+<a href="?blur">Move focus without touch</a> ·
+<a href="?stay">Keep focus on First</a>
+<script>
+  window.addEventListener("load", () => {
+    const first = document.querySelector("#first");
+    const second = document.querySelector("#second");
+    const hint = document.querySelector("#hint");
+    const result = document.querySelector("#result");
+    const stay = location.search === "?stay";
+    const touch = !stay && location.search !== "?blur";
+
+    first.focus();
+    if (touch) {
+      second.dispatchEvent(new Event("touchstart", { bubbles: true }));
+    }
+    if (!stay) {
+      second.focus();
+    }
+    if (touch) {
+      second.dispatchEvent(new Event("touchend", { bubbles: true }));
+    }
+
+    setTimeout(() => {
+      const open = hint.matches(":popover-open");
+      const focused = document.activeElement;
+      const pass = focused === (stay ? first : second) && open === stay;
+      result.textContent = `${pass ? "PASS" : "FAIL"} — focus on ${focused.id}, hint ${open ? "open" : "closed"}`;
+    }, 800);
+  });
+</script>
+</html>
